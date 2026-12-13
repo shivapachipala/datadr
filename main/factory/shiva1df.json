@@ -1,0 +1,16 @@
+{
+	"name": "shiva1df",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "eastus",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "49e8cd76-095f-44cb-81d9-0dfefca8fb74",
+		"tenantId": "fd00b132-f894-4d05-9ed0-0eb9f59b341a"
+	}
+}
