@@ -35,7 +35,9 @@
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> select1",
-				"select1 filter(id<=\"scored_04\") ~> filter1"
+				"select1 filter(id<=\"scored_04\"",
+				",",
+				"     partitionBy('roundRobin', 2)) ~> filter1"
 			]
 		}
 	}
