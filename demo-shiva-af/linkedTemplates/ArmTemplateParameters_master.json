@@ -1,0 +1,27 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "demo-shiva-af"
+		},
+		"sqldemo_password": {
+			"value": ""
+		},
+		"sqldemo_properties_typeProperties_server": {
+			"value": "demo-sql-sr.database.windows.net"
+		},
+		"sqldemo_properties_typeProperties_database": {
+			"value": "demo-sql-db"
+		},
+		"sqldemo_properties_typeProperties_userName": {
+			"value": "shiva"
+		},
+		"containerUri": {
+			"value": ""
+		},
+		"containerSasToken": {
+			"value": ""
+		}
+	}
+}
