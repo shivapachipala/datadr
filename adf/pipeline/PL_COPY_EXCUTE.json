@@ -60,6 +60,29 @@
 						}
 					}
 				]
+			},
+			{
+				"name": "exute_email",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "Copy_excute",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "PL_WEB_EMAIL",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true
+				}
 			}
 		],
 		"annotations": []
