@@ -11,6 +11,10 @@
 			"type": "secureString",
 			"metadata": "Secure string for 'password' of 'sqldemo'"
 		},
+		"AzureDataLakeStorage1_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://azstga1.dfs.core.windows.net/"
+		},
 		"sqldemo_properties_typeProperties_server": {
 			"type": "string",
 			"defaultValue": "demo-sql-sr.database.windows.net"
@@ -52,6 +56,9 @@
 					},
 					"sqldemo_password": {
 						"value": "[parameters('sqldemo_password')]"
+					},
+					"AzureDataLakeStorage1_properties_typeProperties_url": {
+						"value": "[parameters('AzureDataLakeStorage1_properties_typeProperties_url')]"
 					},
 					"sqldemo_properties_typeProperties_server": {
 						"value": "[parameters('sqldemo_properties_typeProperties_server')]"

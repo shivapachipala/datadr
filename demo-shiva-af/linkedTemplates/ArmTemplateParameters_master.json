@@ -8,6 +8,9 @@
 		"sqldemo_password": {
 			"value": ""
 		},
+		"AzureDataLakeStorage1_properties_typeProperties_url": {
+			"value": "https://azstga1.dfs.core.windows.net/"
+		},
 		"sqldemo_properties_typeProperties_server": {
 			"value": "demo-sql-sr.database.windows.net"
 		},
