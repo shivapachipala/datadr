@@ -41,7 +41,14 @@
 					{
 						"name": "Copy data1",
 						"type": "Copy",
-						"dependsOn": [],
+						"dependsOn": [
+							{
+								"activity": "LOCUP_watermark",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
 						"policy": {
 							"timeout": "0.12:00:00",
 							"retry": 0,
@@ -53,6 +60,10 @@
 						"typeProperties": {
 							"source": {
 								"type": "AzureSqlSource",
+								"sqlReaderQuery": {
+									"value": "SELECT*FROM dbo.customers WHERE ModifiedDate >'@{activity('LOCUP_watermark').output.firstRow.watermark_value}'",
+									"type": "Expression"
+								},
 								"queryTimeout": "02:00:00",
 								"partitionOption": "None"
 							},
@@ -130,7 +141,10 @@
 									"type": "Expression"
 								},
 								"status": "SUCESS",
-								"email_recepient": "shivapachipala56@gmail.com"
+								"email_recepient": {
+									"value": "@pipeline().globalParameters.emai_recepient",
+									"type": "Expression"
+								}
 							}
 						}
 					},
@@ -161,8 +175,79 @@
 									"type": "Expression"
 								},
 								"status": "FAILED",
-								"email_recepient": "shivapachipala56@gmail.com"
+								"email_recepient": {
+									"value": "@pipeline().globalParameters.emai_recepient",
+									"type": "Expression"
+								}
 							}
+						}
+					},
+					{
+						"name": "LOCUP_watermark",
+						"type": "Lookup",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "AzureSqlSource",
+								"sqlReaderQuery": {
+									"value": "SELECT watermark_value FROM metadata.table_watermarks WHERE table_name='@{toLower(pipeline().parameters.table_name)}'",
+									"type": "Expression"
+								},
+								"queryTimeout": "02:00:00",
+								"partitionOption": "None"
+							},
+							"dataset": {
+								"referenceName": "AZSQLDBS",
+								"type": "DatasetReference",
+								"parameters": {
+									"schema": "dbo.",
+									"table_name": "products"
+								}
+							}
+						}
+					},
+					{
+						"name": "udate watermark",
+						"type": "Script",
+						"dependsOn": [
+							{
+								"activity": "Copy data1",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"linkedServiceName": {
+							"referenceName": "sqldemo",
+							"type": "LinkedServiceReference"
+						},
+						"typeProperties": {
+							"scripts": [
+								{
+									"type": "Query",
+									"text": {
+										"value": "UPDATE metadata.table_watermarks \nset watermark_value=SYSUTCDATETIME()\nWHERE table_name='@{pipeline().parameters.table_name}'",
+										"type": "Expression"
+									}
+								}
+							],
+							"scriptBlockExecutionTimeout": "02:00:00"
 						}
 					}
 				],
@@ -180,7 +265,8 @@
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/datasets/AZSQLDBS')]",
 				"[concat(variables('factoryId'), '/datasets/AZGNDS')]",
-				"[concat(variables('factoryId'), '/pipelines/PL_WEB_EMAIL')]"
+				"[concat(variables('factoryId'), '/pipelines/PL_WEB_EMAIL')]",
+				"[concat(variables('factoryId'), '/linkedServices/sqldemo')]"
 			]
 		},
 		{
@@ -333,6 +419,10 @@
 				"typeProperties": {
 					"location": {
 						"type": "AzureBlobFSLocation",
+						"fileName": {
+							"value": "@concat(dataset().table_name,'_',utcNow())",
+							"type": "Expression"
+						},
 						"folderPath": {
 							"value": "@dataset().table_name",
 							"type": "Expression"

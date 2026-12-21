@@ -1,1 +1,6 @@
-{}
+{
+	"emai_recepient": {
+		"type": "string",
+		"value": "shivapachipala56@gmail.com"
+	}
+}
