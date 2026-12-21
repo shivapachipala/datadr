@@ -1,0 +1,12 @@
+{
+	"name": "demo-shiva-af",
+	"properties": {
+		"globalParameters": {
+			"emai_recepient": {
+				"type": "string",
+				"value": "shivapachipala56@gmail.com"
+			}
+		}
+	},
+	"location": "westus2"
+}
