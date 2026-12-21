@@ -5,7 +5,16 @@
 			{
 				"name": "Copy data1",
 				"type": "Copy",
-				"dependsOn": [],
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
+				"dependsOn": [
+					{
+						"activity": "LOCUP_watermark",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
 					"timeout": "0.12:00:00",
 					"retry": 0,
@@ -17,6 +26,10 @@
 				"typeProperties": {
 					"source": {
 						"type": "AzureSqlSource",
+						"sqlReaderQuery": {
+							"value": "SELECT*FROM dbo.customers WHERE ModifiedDate >'@{activity('LOCUP_watermark').output.firstRow.watermark_value}'",
+							"type": "Expression"
+						},
 						"queryTimeout": "02:00:00",
 						"partitionOption": "None"
 					},
@@ -70,6 +83,8 @@
 			{
 				"name": "Execute Pipeline",
 				"type": "ExecutePipeline",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
 				"dependsOn": [
 					{
 						"activity": "Copy data1",
@@ -94,13 +109,18 @@
 							"type": "Expression"
 						},
 						"status": "SUCESS",
-						"email_recepient": "shivapachipala56@gmail.com"
+						"email_recepient": {
+							"value": "@pipeline().globalParameters.emai_recepient",
+							"type": "Expression"
+						}
 					}
 				}
 			},
 			{
 				"name": "Execute Pipeline_copy_failed",
 				"type": "ExecutePipeline",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
 				"dependsOn": [
 					{
 						"activity": "Copy data1",
@@ -125,7 +145,42 @@
 							"type": "Expression"
 						},
 						"status": "FAILED",
-						"email_recepient": "shivapachipala56@gmail.com"
+						"email_recepient": {
+							"value": "@pipeline().globalParameters.emai_recepient",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "LOCUP_watermark",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": {
+							"value": "SELECT watermark_value FROM metadata.table_watermarks WHERE table_name='@{toLower(pipeline().parameters.table_name)}'",
+							"type": "Expression"
+						},
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "AZSQLDBS",
+						"type": "DatasetReference",
+						"parameters": {
+							"schema": "dbo.",
+							"table_name": "products"
+						}
 					}
 				}
 			}
