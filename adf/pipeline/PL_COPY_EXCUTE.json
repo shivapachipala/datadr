@@ -5,6 +5,8 @@
 			{
 				"name": "Execute Pipeline",
 				"type": "ExecutePipeline",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
 				"dependsOn": [
 					{
 						"activity": "check_count",
@@ -24,11 +26,6 @@
 					},
 					"waitOnCompletion": true,
 					"parameters": {
-						"table_name": {
-							"value": "@pipeline().parameters.table_name",
-							"type": "Expression"
-						},
-						"status": "SUCESS",
 						"email_recepient": {
 							"value": "@pipeline().globalParameters.emai_recepient",
 							"type": "Expression"
@@ -39,6 +36,8 @@
 			{
 				"name": "Execute Pipeline_copy_failed",
 				"type": "ExecutePipeline",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
 				"dependsOn": [
 					{
 						"activity": "check_count",
@@ -58,11 +57,6 @@
 					},
 					"waitOnCompletion": true,
 					"parameters": {
-						"table_name": {
-							"value": "@pipeline().parameters.table_name",
-							"type": "Expression"
-						},
-						"status": "FAILED",
 						"email_recepient": {
 							"value": "@pipeline().globalParameters.emai_recepient",
 							"type": "Expression"

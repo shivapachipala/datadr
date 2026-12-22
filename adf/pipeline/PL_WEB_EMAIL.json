@@ -58,7 +58,7 @@
 				"typeProperties": {
 					"variableName": "logic_app_variable",
 					"value": {
-						"value": "{\"email_recepient\":\"@{pipeline().parameters.email_recepient}\",\n\"subject\":\"@{variables('email_suject')}\",\n\"body\":\"@{variables('email_suject')}\"}",
+						"value": "{\"email_recepient\":\"@{pipeline().parameters.email_recepient}\",\n\"subject\":\"@{variables('email_suject')}\",\n\"body\":\"@{variables('email_body')}\"}",
 						"type": "Expression"
 					}
 				}
@@ -75,7 +75,7 @@
 				"typeProperties": {
 					"variableName": "email_suject",
 					"value": {
-						"value": "@{pipeline().parameters.table_name}-@{pipeline().parameters.status}",
+						"value": "@{pipeline().parameters.table_name} -@{pipeline().parameters.status}",
 						"type": "Expression"
 					}
 				}
@@ -92,20 +92,20 @@
 				"typeProperties": {
 					"variableName": "email_body",
 					"value": {
-						"value": "the table@{pipeline().parameters.table_name} been injection is@{pipeline().parameters.status}",
+						"value": "the table @{pipeline().parameters.table_name}ingecsted sucessfully",
 						"type": "Expression"
 					}
 				}
 			}
 		],
 		"parameters": {
-			"table_name": {
+			"email_recepient": {
 				"type": "string"
 			},
 			"status": {
 				"type": "string"
 			},
-			"email_recepient": {
+			"table_name": {
 				"type": "string"
 			}
 		},
