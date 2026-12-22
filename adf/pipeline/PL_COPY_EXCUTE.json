@@ -5,7 +5,14 @@
 			{
 				"name": "Execute Pipeline",
 				"type": "ExecutePipeline",
-				"dependsOn": [],
+				"dependsOn": [
+					{
+						"activity": "check_count",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
 					"secureInput": false
 				},
@@ -32,7 +39,14 @@
 			{
 				"name": "Execute Pipeline_copy_failed",
 				"type": "ExecutePipeline",
-				"dependsOn": [],
+				"dependsOn": [
+					{
+						"activity": "check_count",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
 				"policy": {
 					"secureInput": false
 				},
@@ -111,7 +125,7 @@
 					"source": {
 						"type": "AzureSqlSource",
 						"sqlReaderQuery": {
-							"value": "SELECTcount(*)as count FROM dbo.@{pipeline().parameters.table_name} WHERE ModifiedDate >'@{activity('LOCUP_watermark').output.firstRow.watermark_value}'",
+							"value": "SELECT COUNT(*) as count FROM dbo.@{pipeline().parameters.table_name} WHERE ModifiedDate >'@{activity('LOCUP_watermark').output.firstRow.watermark_value}'",
 							"type": "Expression"
 						},
 						"queryTimeout": "02:00:00",
@@ -119,7 +133,11 @@
 					},
 					"dataset": {
 						"referenceName": "AZSQLDBS",
-						"type": "DatasetReference"
+						"type": "DatasetReference",
+						"parameters": {
+							"schema": "dbo",
+							"table_name": "customers"
+						}
 					}
 				}
 			},
