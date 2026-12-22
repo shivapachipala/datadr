@@ -39,87 +39,11 @@
 			"properties": {
 				"activities": [
 					{
-						"name": "Copy data1",
-						"type": "Copy",
-						"dependsOn": [
-							{
-								"activity": "LOCUP_watermark",
-								"dependencyConditions": [
-									"Succeeded"
-								]
-							}
-						],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"source": {
-								"type": "AzureSqlSource",
-								"sqlReaderQuery": {
-									"value": "SELECT*FROM dbo.customers WHERE ModifiedDate >'@{activity('LOCUP_watermark').output.firstRow.watermark_value}'",
-									"type": "Expression"
-								},
-								"queryTimeout": "02:00:00",
-								"partitionOption": "None"
-							},
-							"sink": {
-								"type": "DelimitedTextSink",
-								"storeSettings": {
-									"type": "AzureBlobFSWriteSettings"
-								},
-								"formatSettings": {
-									"type": "DelimitedTextWriteSettings",
-									"quoteAllText": true,
-									"fileExtension": ".txt"
-								}
-							},
-							"enableStaging": false,
-							"translator": {
-								"type": "TabularTranslator",
-								"typeConversion": true,
-								"typeConversionSettings": {
-									"allowDataTruncation": true,
-									"treatBooleanAsNumber": false
-								}
-							}
-						},
-						"inputs": [
-							{
-								"referenceName": "AZSQLDBS",
-								"type": "DatasetReference",
-								"parameters": {
-									"schema": "dbo",
-									"table_name": {
-										"value": "@pipeline().parameters.table_name",
-										"type": "Expression"
-									}
-								}
-							}
-						],
-						"outputs": [
-							{
-								"referenceName": "AZGNDS",
-								"type": "DatasetReference",
-								"parameters": {
-									"table_name": {
-										"value": "@pipeline().parameters.table_name",
-										"type": "Expression"
-									}
-								}
-							}
-						]
-					},
-					{
 						"name": "Execute Pipeline",
 						"type": "ExecutePipeline",
 						"dependsOn": [
 							{
-								"activity": "Copy data1",
+								"activity": "check_count",
 								"dependencyConditions": [
 									"Succeeded"
 								]
@@ -153,7 +77,7 @@
 						"type": "ExecutePipeline",
 						"dependsOn": [
 							{
-								"activity": "Copy data1",
+								"activity": "check_count",
 								"dependencyConditions": [
 									"Failed"
 								]
@@ -215,11 +139,11 @@
 						}
 					},
 					{
-						"name": "udate watermark",
-						"type": "Script",
+						"name": "Lookup_count",
+						"type": "Lookup",
 						"dependsOn": [
 							{
-								"activity": "Copy data1",
+								"activity": "LOCUP_watermark",
 								"dependencyConditions": [
 									"Succeeded"
 								]
@@ -233,21 +157,150 @@
 							"secureInput": false
 						},
 						"userProperties": [],
-						"linkedServiceName": {
-							"referenceName": "sqldemo",
-							"type": "LinkedServiceReference"
-						},
 						"typeProperties": {
-							"scripts": [
+							"source": {
+								"type": "AzureSqlSource",
+								"sqlReaderQuery": {
+									"value": "SELECT COUNT(*) as count FROM dbo.@{pipeline().parameters.table_name} WHERE ModifiedDate >'@{activity('LOCUP_watermark').output.firstRow.watermark_value}'",
+									"type": "Expression"
+								},
+								"queryTimeout": "02:00:00",
+								"partitionOption": "None"
+							},
+							"dataset": {
+								"referenceName": "AZSQLDBS",
+								"type": "DatasetReference",
+								"parameters": {
+									"schema": "dbo",
+									"table_name": "customers"
+								}
+							}
+						}
+					},
+					{
+						"name": "check_count",
+						"type": "IfCondition",
+						"dependsOn": [
+							{
+								"activity": "Lookup_count",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"userProperties": [],
+						"typeProperties": {
+							"expression": {
+								"value": "@greater(activity('Lookup_count').output.firstRow.count,0)",
+								"type": "Expression"
+							},
+							"ifTrueActivities": [
 								{
-									"type": "Query",
-									"text": {
-										"value": "UPDATE metadata.table_watermarks \nset watermark_value=SYSUTCDATETIME()\nWHERE table_name='@{pipeline().parameters.table_name}'",
-										"type": "Expression"
+									"name": "Copy data1",
+									"type": "Copy",
+									"dependsOn": [],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"source": {
+											"type": "AzureSqlSource",
+											"sqlReaderQuery": {
+												"value": "SELECT*FROM dbo.customers WHERE ModifiedDate >'@{activity('LOCUP_watermark').output.firstRow.watermark_value}'",
+												"type": "Expression"
+											},
+											"queryTimeout": "02:00:00",
+											"partitionOption": "None"
+										},
+										"sink": {
+											"type": "DelimitedTextSink",
+											"storeSettings": {
+												"type": "AzureBlobFSWriteSettings"
+											},
+											"formatSettings": {
+												"type": "DelimitedTextWriteSettings",
+												"quoteAllText": true,
+												"fileExtension": ".txt"
+											}
+										},
+										"enableStaging": false,
+										"translator": {
+											"type": "TabularTranslator",
+											"typeConversion": true,
+											"typeConversionSettings": {
+												"allowDataTruncation": true,
+												"treatBooleanAsNumber": false
+											}
+										}
+									},
+									"inputs": [
+										{
+											"referenceName": "AZSQLDBS",
+											"type": "DatasetReference",
+											"parameters": {
+												"schema": "dbo",
+												"table_name": {
+													"value": "@pipeline().parameters.table_name",
+													"type": "Expression"
+												}
+											}
+										}
+									],
+									"outputs": [
+										{
+											"referenceName": "AZGNDS",
+											"type": "DatasetReference",
+											"parameters": {
+												"table_name": {
+													"value": "@pipeline().parameters.table_name",
+													"type": "Expression"
+												}
+											}
+										}
+									]
+								},
+								{
+									"name": "udate watermark",
+									"type": "Script",
+									"dependsOn": [
+										{
+											"activity": "Copy data1",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"linkedServiceName": {
+										"referenceName": "sqldemo",
+										"type": "LinkedServiceReference"
+									},
+									"typeProperties": {
+										"scripts": [
+											{
+												"type": "Query",
+												"text": {
+													"value": "UPDATE metadata.table_watermarks \nset watermark_value=SYSUTCDATETIME()\nWHERE table_name='@{pipeline().parameters.table_name}'",
+													"type": "Expression"
+												}
+											}
+										],
+										"scriptBlockExecutionTimeout": "02:00:00"
 									}
 								}
-							],
-							"scriptBlockExecutionTimeout": "02:00:00"
+							]
 						}
 					}
 				],
@@ -263,9 +316,9 @@
 				"annotations": []
 			},
 			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/PL_WEB_EMAIL')]",
 				"[concat(variables('factoryId'), '/datasets/AZSQLDBS')]",
 				"[concat(variables('factoryId'), '/datasets/AZGNDS')]",
-				"[concat(variables('factoryId'), '/pipelines/PL_WEB_EMAIL')]",
 				"[concat(variables('factoryId'), '/linkedServices/sqldemo')]"
 			]
 		},
